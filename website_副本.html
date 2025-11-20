@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<title>香港薪俸税计算器</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background-color: #f9f9f9; }
+  .container { max-width: 400px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  h2 { text-align: center; color: #333; }
+  label { display: block; margin-top: 10px; font-weight: bold; }
+  input { width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; }
+  button { padding: 10px; width: 100%; background: #007bff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+  button:hover { background: #0056b3; }
+  .result { margin-top: 20px; font-weight: bold; font-size: 18px; color: #007bff; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>香港薪俸税计算器</h2>
+  <label>收入（港币）：</label>
+  <input type="number" id="income" placeholder="请输入收入">
+  
+  <label>扣除（港币）：</label>
+  <input type="number" id="deduction" value="0">
+  
+  <label>免税额（港币）：</label>
+  <input type="number" id="allowance" value="132000">
+  
+  <button onclick="calculateTax()">计算税款</button>
+  
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+function calculateTax() {
+  let income = parseFloat(document.getElementById('income').value);
+  let deduction = parseFloat(document.getElementById('deduction').value);
+  let allowance = parseFloat(document.getElementById('allowance').value);
+  
+  if (isNaN(income) || income <= 0) {
+    document.getElementById('result').innerText = "请输入有效收入";
+    return;
+  }
+  
+  let taxableIncome = income - deduction - allowance;
+  if (taxableIncome <= 0) {
+    document.getElementById('result').innerText = "应缴税款：0 港币";
+    return;
+  }
+  
+  // 累进税率计算
+  let progressiveTax = 0;
+  let brackets = [50000, 50000, 50000, 50000];
+  let rates = [0.02, 0.06, 0.10, 0.14];
+  let remaining = taxableIncome;
+  
+  for (let i = 0; i < brackets.length; i++) {
+    if (remaining > brackets[i]) {
+      progressiveTax += brackets[i] * rates[i];
+      remaining -= brackets[i];
+    } else {
+      progressiveTax += remaining * rates[i];
+      remaining = 0;
+      break;
+    }
+  }
+  if (remaining > 0) {
+    progressiveTax += remaining * 0.17;
+  }
+  
+  // 标准税率计算
+  let standardTax = taxableIncome * 0.15;
+  
+  let finalTax = Math.min(progressiveTax, standardTax);
+  
+  document.getElementById('result').innerText = `应缴税款：${finalTax.toFixed(2)} 港币`;
+}
+</script>
+</body>
